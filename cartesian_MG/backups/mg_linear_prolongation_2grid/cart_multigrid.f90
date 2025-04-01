@@ -4,17 +4,18 @@ use cart_3d_multigrid_mod
 
 implicit none
 
-integer:: i, max_iterations,it_main, unit_u
+integer:: i, max_iterations,it_main
 double precision :: dx , dy, dz, dt, Tmax, diff_coef, alpha, global_time, BC, domain_lenth 
 real:: start, finish
 
 
 !> to change the resolution in the simulation
-integer, parameter:: ncells = (2)**3 + 2  ! 66 in each axis
+integer, parameter:: n = (2)**7 + 2  ! 66 in each axis
+integer :: ii, jj, kk
+double precision:: x(n),y(n), z(n), u(n,n,n),rho(2:n-1,2:n-1,2:n-1)
 
-double precision:: x(ncells),y(ncells), z(ncells), u(ncells,ncells,ncells),rho(2:ncells-1,2:ncells-1,2:ncells-1)
-
-open(unit=unit_u, file='output_u.dat', action='write')
+open(unit=1, file='output_u.dat', action='write')
+open(unit=2, file='errormap.dat', action='write')
 
 print*, '-----------------------------------------------------------------------------------------------------------------'
 print*, 'Starting the simulation'
@@ -23,28 +24,36 @@ print*, 'Starting the simulation'
 dt = 1.d-1
 Tmax = 1.d0
 diff_coef = 1.d0
-alpha = 1.d-1 !relaxation factor for jacobi
+alpha = 0.80d0 !relaxation factor for jacobi
 max_iterations = 5  !maximum alowed iterations
-domain_lenth = 1.d0  !have to also change dx values in subroutines if changed
-dx = domain_lenth/(ncells-2)
-dy = domain_lenth/(ncells-2)
-dz = domain_lenth/(ncells-2)
+domain_lenth = 2.d0  !have to also change dx values in subroutines if changed
+dx = domain_lenth/(n-2)
+dy = domain_lenth/(n-2)
+dz = domain_lenth/(n-2)
 
 !> Initialize x array 
-x = [( (i-1) * dx, i = 1, ncells )]
-y = [( (i-1) * dy, i = 1, ncells )]
-z = [( (i-1) * dy, i = 1, ncells )]
+x = [( (i-2) * dx, i = 1, n )] - domain_lenth/2 + dx/2
+y = x
+z = x
 
 !> Setting initial condition
 BC = 3.d0
 U(:,:,:) = 100.d0 !initial guess
 
+! do ii = 0,n
+! do jj = 0,n
+! do kk = 0,n
+! U(ii,jj,kk) = 1.d0 + 10*dexp(-(x(ii)**2 + y(jj)**2 + z(kk)**2)/16)
+! end do
+! end do
+! end do
+
 U(1 , : , :)      = BC  ! X-min
-U(ncells , : , :) = BC  ! X-max 
+U(n , : , :) = BC  ! X-max 
 U(: , 1 , :)      = BC  ! Y-min
-U(: , ncells , :) = BC  ! Y-max
+U(: , n , :) = BC  ! Y-max
 U(: , : , 1)      = BC  ! Z-min
-U(: , : , ncells) = BC  ! Z-max
+U(: , : , n) = BC  ! Z-max
 
 !> starting the time integration
 it_main = 1    !iteration number
@@ -62,28 +71,29 @@ do  while (it_main .le. max_iterations) !.and. global_time .le. Tmax)
     
     global_time = global_time + dt
 
-    rho(2:ncells-1,2:ncells-1,2:ncells-1) = u(2:ncells-1,2:ncells-1,2:ncells-1)     
+    rho(2:n-1,2:n-1,2:n-1) = u(2:n-1,2:n-1,2:n-1)     
     
     ! print*, rho        !debug
-    ! print*, rho(2:ncells-1,2:ncells-1,2:ncells-1)         !debug
+    ! print*, rho(2:n-1,2:n-1,2:n-1)         !debug
     
-    call Multigrid(u,dx,diff_coef,rho,alpha,ncells,dt,BC) !module Jacobi_relaxation
+    call Multigrid(u,dx,diff_coef,rho,alpha,n,dt,BC) !module Jacobi_relaxation
     
-    !write(unit_u, '(1000F12.6)') reshape(u, shape=[ncells*ncells*ncells])   !debug
-    write(unit_u, '(1000F12.6)') u(:,ncells/2,ncells/2)
+    !write(1, '(1000F12.6)') reshape(u, shape=[n*n*n])   !debug
+    !write(1, '(1000F12.6)') u(:,n/2,n/2)
     
     it_main = it_main + 1
     
     
-    !print*, u(2:ncells-1,2:ncells-1,2:ncells-1) !debug
+    !print*, u(2:n-1,2:n-1,2:n-1) !debug
     exit !debug
 
 end do
 call cpu_time(finish)
 
 print*, 'Simulation succesfully completed'
-!print '(" Number of cells = ",f6.3," seconds.")',ncells*3
+!print '(" Number of cells = ",f6.3," seconds.")',n*3
 print '(" Simulation time = ",g12.6," seconds.")',finish-start
 print*, '-----------------------------------------------------------------------------------------------------------------'
-close(unit_u)
+close(1)
+close(2)
 end program cart_3d_multigrid
