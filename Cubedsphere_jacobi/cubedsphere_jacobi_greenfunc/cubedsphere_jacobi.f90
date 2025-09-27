@@ -1,0 +1,145 @@
+program cubedsphere_jacobi
+!> We use 1D cartesian, Iplicitly solving with Jacobi relaxation
+use cubedsphere_jacobi_mod
+use modules
+
+implicit none
+
+integer:: i, max_iterations,it_main, it, j, K
+! the coordinates are r for the radii, xi and eta for the angular coordinates
+double precision :: dr , d_xi, d_eta, dt, T_max, diff_coef, alpha, time, pi, T_init
+real:: start, finish
+
+
+!> to change the resolution in the simulation
+integer:: n, n_dom !  in each axis ! for now taking the grid points same in all directions, including the ghost cells
+
+! integer:: n_dom = n - 2  !array size of the actual domain excluding ghost cells
+! double precision:: u(n,n,n),rho(2:n-1,2:n-1,2:n-1) ! the coordinates of U and rho are (r,xi,eta)
+! double precision:: r(n),xi(n),eta(n),X(n),Y(n),C(n),D(n)
+double precision, allocatable :: u(:,:,:), rho(:,:,:)
+double precision, allocatable :: r(:), xi(:), eta(:), X(:), Y(:), C(:), D(:)
+double precision:: r_min,r_max,xi_min,xi_max,eta_min,eta_max
+double precision, allocatable :: u_anlyt(:,:,:)
+
+open(unit=1, file='output_u.dat', action='write')
+
+
+
+
+n = 25
+n_dom =  n - 2  !total grid points in each axises
+   
+allocate(u(n,n,n))
+allocate(rho(2:n-1,2:n-1,2:n-1))
+allocate(r(n), xi(n), eta(n), X(n), Y(n), C(n), D(n))
+allocate(u_anlyt(n,n,n))
+
+print*, '-----------------------------------------------------------------------------------------------------------------'
+print*, 'Starting the simulation'
+
+
+!> Initialisation of parameters
+T_init = 0.5d0
+T_max = 10.d0
+max_iterations = 100
+dt = (T_max - T_init) / max_iterations
+diff_coef = 1.d0
+alpha = 1.d0 !relaxation factor for jacobi, to tune accordingly
+
+
+
+!> Initialize coordinate arrays 
+r_min = 1.d0
+r_max = 12.d0
+xi_min = -acos(-1.0)/4.0  ! -pi/4
+xi_max = acos(-1.0)/4.0   !  pi/4
+eta_min = xi_min
+eta_max = xi_max
+dr    = (r_max - r_min)     / (n_dom - 1)
+d_xi  = (xi_max - xi_min)   / (n_dom - 1)
+d_eta = (eta_max - eta_min) / (n_dom - 1)
+r     = [(r_min + (i-2)*dr , i=1,n)]
+xi    = [(xi_min + (i-2)*d_xi , i=1,n)]
+eta   = [(eta_min + (i-2)*d_eta , i=1,n)]
+X     = tan(xi)
+Y     = tan(eta)
+! delta has  xi as well as eta so putting it in the array directly for good indexing
+C     = sqrt(1 + X**2)
+D     = sqrt(1 + Y**2)
+pi = 4.D0*DATAN(1.D0)
+
+!>cartesian to cubed sphere
+!x_cart = r(i) / sqrt(1 + X(j)**2 + Y(k)**2)
+!y_cart = (r(i) * X(j)) / sqrt(1 + X(j)**2 + Y(k)**2)
+!z_cart = (r(i) * Y(k)) / sqrt(1 + X(j)**2 + Y(k)**2)
+
+!> Setting initial condition
+do k = 1, n !do loop to set u in the testing function
+do j = 1, n
+do i = 1, n
+u(i,j,k) = 100.d0 * (1.d0/((4.d0 * pi * diff_coef * T_init)**(1.5d0))) & 
+        * exp(-(  (r(i) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0) - (r(n)-r(1))/2    )**2.d0  & 
+                + ((r(i) * X(j)) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0)   )**2.d0  & 
+                + ((r(i) * Y(k)) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0)   )**2.d0  &
+              )/(4.d0*diff_coef*T_init))
+
+u_anlyt(i,j,k) = 100.d0 * (1.d0/((4.d0 * pi * diff_coef * T_max)**(1.5d0))) & 
+        * exp(-(  (r(i) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0) - (r(n)-r(1))/2    )**2.d0  & 
+                + ((r(i) * X(j)) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0)   )**2.d0  & 
+                + ((r(i) * Y(k)) / sqrt(1.d0 + X(j)**2.d0 + Y(k)**2.d0)   )**2.d0  &
+              )/(4.d0*diff_coef*T_max))              
+end do 
+end do
+end do
+
+write(1,*) r(:)                 !writing r
+write(1,*) u(:,(n+1)/2,(n+1)/2) ! writing u initial
+write(1,*) u_anlyt(:,(n+1)/2,(n+1)/2) ! writing u analytic
+
+
+! call Test_nabla_accuracy(u,r,xi,eta,X,Y,C,D,dr,d_xi,d_eta,n)
+! stop
+
+!> starting the time integration
+it_main = 0    !iteration number
+time = T_init
+
+print*, 'Sarting the loop'
+call cpu_time(start)
+do  while (it_main .lt. max_iterations)! .and. abs(time-T_max-0.d0*dt) .gt. 1.d-7)
+
+    rho(2:n-1,2:n-1,2:n-1) = u(2:n-1,2:n-1,2:n-1)     
+    
+    ! print*, rho        !debug
+    ! print*, rho(2:n-1,2:n-1,2:n-1)         !debug
+
+    time = time + dt  
+    
+    call BC_assign(n,r,X,Y,u,time,diff_coef)
+ 
+    call Jacobi_relaxation(u,r,xi,eta,X,Y,C,D,dr,d_xi,d_eta,diff_coef,rho,alpha,n,dt,it) !module Jacobi_relaxation
+   
+
+    it_main = it_main + 1
+    
+    print'(A, G10.3)', 'global time =',  time
+    
+    ! print*, u((n+1)/2,(n+1)/2,(n+1)/2)    !debug
+    ! print*, it_main, max_iterations  !debug
+
+end do
+call cpu_time(finish)
+
+print*, 'Simulation succesfully completed'
+!print '(" Number of cells = ",f6.3," seconds.")',n*3
+! print '(" Simulation time = ",g12.6," seconds.")',finish-start
+print*, '-----------------------------------------------------------------------------------------------------------------'
+
+
+write(1,*) u(:,(n+1)/2,(n+1)/2) ! writing u simulated
+
+close(1)
+close(2)
+close(3)
+end program cubedsphere_jacobi
