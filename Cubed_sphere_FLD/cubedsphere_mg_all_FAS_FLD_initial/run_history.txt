@@ -1,0 +1,7 @@
+ time =   9.80000012E-04 dom(N^3) =         343           7 Jacobi     it =         239 time difference   3.0000000000000000     
+ time =   1.35330008E-02 dom(N^3) =        3375          15 Jacobi     it =         786 time difference   3.0000000000000000     
+ time =  0.354207993     dom(N^3) =       29791          31 Jacobi     it =        2960 time difference   3.0000000000000000     
+ time =   18.9195099     dom(N^3) =      250047          63 Jacobi     it =       12056 time difference   3.0000000000000000     
+ time =   752.979614     dom(N^3) =     2048383         127 Jacobi     it =       48611 time difference   3.0000000000000000     
+  
+
