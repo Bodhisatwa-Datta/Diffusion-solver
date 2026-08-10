@@ -2,6 +2,16 @@
 
 A self-contained Fortran 90/MPI solver for implicit diffusion on a three-dimensional cubed-sphere shell. Six MPI ranks own the six equiangular patches, exchange angular ghost cells, and solve each backward-Euler timestep with nonlinear Full Approximation Scheme (FAS) multigrid.
 
+## Project origin and status
+
+This solver was developed from work undertaken for the author’s master’s thesis.
+
+> **Master’s thesis:** Title and university-library link will be added here after publication.
+
+This directory is the cleaned standalone MPI implementation. The parent repository also retains older runnable development versions and an implementation integrated into the larger `CubeSphereSolver-main` framework. These versions are kept for reproducibility and comparison.
+
+The conservative nonlinear diffusion solver and optional limiter infrastructure are implemented. Full physically coupled FLD is still in progress: the final application-specific opacity, density, radiation coupling, boundary conditions, and physical validation are not yet complete.
+
 ## Mathematical problem
 
 The code advances
