@@ -1,0 +1,33 @@
+&solver
+  ! Grid and backward-Euler controls. Total points per direction are
+  ! 2**grid_power+1, including one ghost cell at each end.
+  grid_power = 4
+  n_steps = 5
+  dt = 0.2d0
+  tolerance = 1.d-2
+  max_cycles = 20
+  correction_percent = 80
+
+  ! Radial shell, constant baseline diffusivity, and radial Dirichlet value.
+  r_min = 1.d0
+  r_max = 5.d0
+  diffusion_coefficient = 1.d0
+  rho_bound = 1.d0
+
+  ! Nonlinear multigrid cycle and spatial operator.
+  cycle_type = "F"
+  operator_form = "flux"
+
+  ! Initial data: single_gaussian or six_gaussians.
+  initial_condition = "six_gaussians"
+  gaussian_amplitude = 10.d0
+  gaussian_width = 0.30d0
+  gaussian_radius = 2.5d0
+
+  ! Optional Levermore-Pomraning limiter. Disabled for baseline diffusion.
+  use_flux_limiter = .false.
+  flux_limiter_scale = 1.d0
+
+  ! Write one VTK file per patch every output_every timesteps.
+  output_every = 1
+/
