@@ -8,7 +8,7 @@ This solver was developed from work undertaken for the author’s master’s the
 
 
 > Datta, Bodhisatwa, et al. *Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates*. 2026. KU Leuven, Faculteit Wetenschappen.  
-> **[Master’s thesis](YOUR_THESIS_URL_HERE)**
+> **[Master’s thesis](https://lib.is/lbsn9994932421901471/representation?libis=11:1:1&lang=en)**
 
 
 This directory is the cleaned standalone MPI implementation. It also retains older runnable development versions. These versions are kept for reproducibility and comparison.
