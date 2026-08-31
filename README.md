@@ -6,7 +6,9 @@ A self-contained Fortran 90/MPI solver for implicit diffusion on a three-dimensi
 
 This solver was developed from work undertaken for the author’s master’s thesis.
 
-> **Master’s thesis:** Title and university-library link will be added here after publication.
+
+Datta, Bodhisatwa, et al. Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates. 2026. KU Leuven. Faculteit Wetenschappen.
+
 
 This directory is the cleaned standalone MPI implementation. It also retains older runnable development versions. These versions are kept for reproducibility and comparison.
 
