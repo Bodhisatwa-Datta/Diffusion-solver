@@ -1,6 +1,6 @@
 # Standalone MPI Cubed-Sphere Diffusion Solver
 
-A self-contained Fortran 90/MPI solver for implicit diffusion on a three-dimensional cubed-sphere shell. Six MPI ranks own the six equiangular patches, exchange angular ghost cells, and solve each backward-Euler timestep with nonlinear Full Approximation Scheme (FAS) multigrid.
+A self-contained Fortran 90/MPI solver for implicit diffusion on a three-dimensional cubed-sphere shell. Six MPI ranks own the six equiangular patches, exchange angular ghost cells, and solve each backward Euler timestep with nonlinear Full Approximation Scheme (FAS) multigrid.
 
 ## Project origin and status
 
@@ -13,7 +13,7 @@ This solver was developed from work undertaken for the author’s master’s the
 
 This directory is the cleaned standalone MPI implementation. It also retains older runnable development versions. These versions are kept for reproducibility and comparison.
 
-The conservative nonlinear diffusion solver and optional limiter infrastructure are implemented. Full physically coupled FLD is still in progress: the final application-specific opacity, density, radiation coupling, boundary conditions, and physical validation are not yet complete.
+The conservative nonlinear diffusion solver and optional limiter infrastructure are implemented. Full physically coupled FLD is still in progress: the final application specific opacity, density, radiation coupling, boundary conditions, and physical validation are not yet complete.
 
 ## Mathematical problem
 
@@ -29,7 +29,7 @@ with backward Euler:
 N(u^{n+1}) \equiv u^{n+1}-\Delta t\,\nabla\cdot\left(D_{\mathrm{eff}}(u^{n+1})\nabla u^{n+1}\right)=u^n.
 ```
 
-The default `flux` operator is face-based and conservative. A centered `product_rule` implementation is retained for comparison. Both reduce to constant-coefficient diffusion when `diffusion_coefficient` is constant and the limiter is disabled.
+The default `flux` operator is face based and conservative. A centered `product_rule` implementation is retained for comparison. Both reduce to constant coefficient diffusion when `diffusion_coefficient` is constant and the limiter is disabled.
 
 ## Requirements
 
