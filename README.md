@@ -4,19 +4,6 @@ A self-contained Fortran 90/MPI solver for implicit diffusion on a three-dimensi
 
 ## Project origin and status
 
-This solver was developed from work undertaken for the author’s master’s thesis.
-
-
-> Datta, Bodhisatwa, et al. *Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates*. 2026. KU Leuven, Faculteit Wetenschappen.  
-> **[Master’s thesis](https://lib.is/lbsn9994932421901471/representation?libis=11:1:1&lang=en)**
-
-
-This directory is the cleaned standalone MPI implementation. It also retains older runnable development versions. These versions are kept for reproducibility and comparison.
-
-The conservative nonlinear diffusion solver and optional limiter infrastructure are implemented. Full physically coupled FLD is still in progress: the final application specific opacity, density, radiation coupling, boundary conditions, and physical validation are not yet complete.
-
-## Project origin and status
-
 This solver was developed from work undertaken for the author’s master’s thesis (supervised by Nicolas Moens):
 
 > Datta, Bodhisatwa. *Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates*. 2026. KU Leuven, Faculteit Wetenschappen.  
@@ -117,3 +104,23 @@ Open the six patch files for one timestep together in ParaView, click **Apply**,
 ## Current scope
 
 The baseline test uses a constant coefficient and radial Dirichlet boundaries. The limiter is optional and disabled by default. A production radiation-hydrodynamics application should replace the current dimensionless limiter argument with one built from its physical opacity and density model.
+
+## Citation
+
+If you use this solver or its numerical methods in your research, please cite the accompanying master's thesis (also available via the **Cite this repository** button in the sidebar):
+
+```bibtex
+@mastersthesis{datta_thesis_2026,
+  author  = {Datta, Bodhisatwa},
+  title   = {Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates},
+  school  = {KU Leuven, Faculteit Wetenschappen},
+  address = {Leuven, Belgium},
+  year    = {2026},
+  note    = {Supervisor: Nicolas Moens},
+  url     = {https://lib.is/lbsn9994932421901471/representation?libis=11:1:1&lang=en}
+}
+```
+
+## License
+
+This project is licensed under the MIT License—see the [`LICENSE`](LICENSE) file for details.

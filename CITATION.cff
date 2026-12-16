@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this solver in your research, please cite the Master's thesis below."
+authors:
+  - family-names: "Datta"
+    given-names: "Bodhisatwa"
+title: "Standalone MPI Cubed-Sphere Diffusion Solver"
+version: 1.0.0
+date-released: 2026-12-16
+url: "https://github.com/Bodhisatwa-Datta/Diffusion-solver"
+preferred-citation:
+  type: thesis
+  authors:
+    - family-names: "Datta"
+      given-names: "Bodhisatwa"
+  supervisors:
+    - family-names: "Moens"
+      given-names: "Nicolas"
+  title: "Development, Testing, and Assessment of a 3D Diffusion Solver in Cubed-Sphere Coordinates"
+  thesis-type: "Master's thesis"
+  institution:
+    name: "KU Leuven, Faculteit Wetenschappen"
+    city: "Leuven"
+    country: "BE"
+  year: 2026
+  url: "https://lib.is/lbsn9994932421901471/representation?libis=11:1:1&lang=en"
